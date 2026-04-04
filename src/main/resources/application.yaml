@@ -1,0 +1,44 @@
+spring:
+  application:
+    name: springai-mongodb
+  data:
+    mongodb:
+      uri: mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000
+      database: livros
+
+  ai:
+    ollama:
+      base-url: http://localhost:11434
+
+      # Auto-pull models on startup if not already present
+      init:
+        pull-model-strategy: always
+        timeout: 10m
+        max-retries: 2
+
+      chat:
+        options:
+          model: llama3.2   # swap for mistral, gemma3, etc.
+
+      embedding:
+        options:
+          model: nomic-embed-text   # 768-dim; produces vectors MongoDB indexes
+
+    vectorstore:
+      mongodb:
+        initialize-schema: true
+        collection-name: vector_store
+        index-name: vector_index
+        path-name: embedding
+        metadata-fields-to-filter: source,category
+        num-candidates: 200
+
+springdoc:
+  cache:
+    disabled: true
+  swagger-ui:
+    display-request-duration: true
+    use-root-path: true
+    groups-order: DESC
+    operationsSorter: method
+  version: 1.0
