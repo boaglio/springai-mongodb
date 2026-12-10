@@ -8,6 +8,9 @@ target/
 .env
 data/*
 
+# secrets — created by the quickstart, never committed
+secrets/mongot/mongot-password.txt
+
 ### IntelliJ IDEA ###
 .idea
 *.iws

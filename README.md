@@ -15,6 +15,7 @@ https://www.mongodb.com/products/tools/compass
 ## create secret key
 
 ```
+mkdir -p secrets/mongot
 install -m 600 /dev/null secrets/mongot/mongot-password.txt
 echo -n "devmultitask" > secrets/mongot/mongot-password.txt
 chmod 400 secrets/mongot/mongot-password.txt
@@ -67,6 +68,10 @@ so `--user 0:0` is needed for the cleanup container to remove them.
 
 # Notes
 
-`secrets/mongot/mongot-password.txt` is committed to this repo. It is a throwaway
-password for a local-only stack, but the quickstart creates the file anyway, so it
-would be better left untracked.
+`secrets/mongot/mongot-password.txt` is gitignored, so a fresh clone does not have
+it — the quickstart creates it, which is why `mkdir -p secrets/mongot` comes first
+(git does not track empty directories, and `install` will not create parents).
+
+It was tracked until it got untracked, so the old value is still reachable in git
+history. That is harmless for a throwaway local-only password; change it here and in
+`init-mongo.sh` if you ever reuse this setup for anything that matters.
