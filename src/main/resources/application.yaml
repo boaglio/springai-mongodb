@@ -20,7 +20,7 @@ spring:
 
       chat:
         options:
-          model: llama3.2   # swap for mistral, gemma3, etc.
+          model: mistral   # swap for llama3.2, gemma3, etc.
 
       embedding:
         options:
