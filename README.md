@@ -15,12 +15,27 @@ https://www.mongodb.com/products/tools/compass
 ## create secret key
 
 ```
+install -m 600 /dev/null secrets/mongot/mongot-password.txt
 echo -n "devmultitask" > secrets/mongot/mongot-password.txt
 chmod 400 secrets/mongot/mongot-password.txt
 mkdir -p data/mongot data/mongod
-chmod -Rv 777 data/
+chmod -R 777 data/ 2>/dev/null || true
 docker compose up
 ```
+
+Notes on those steps:
+
+- mongot refuses to start unless the password file is readable by its owner only,
+  so the `chmod 400` is required. Git does not preserve that bit, so a fresh clone
+  gets the file back at `644`/`664` and you have to run these steps again.
+- `install -m 600` resets the file to writable first. Without it the steps cannot be
+  re-run in an existing checkout: `chmod 400` leaves the file read-only, so the
+  `echo` fails with `Permission denied`.
+- The password must have no trailing newline — hence `echo -n`.
+- `chmod -R 777 data/` fails on the root-owned files the containers write into
+  `data/` once the stack has run. Only the two top-level directories need to be
+  writable, so those errors are expected — hence the `2>/dev/null || true`, which
+  also keeps the block safe under `set -e`.
 
 ## Compass Connection String:
 
@@ -37,3 +52,21 @@ http://localhost:8080/
 
 
 ![home.png](home.png)
+
+# Teardown
+
+```
+docker compose down -v
+docker run --rm --user 0:0 -v "$PWD:/work" --entrypoint sh \
+  mongodb/mongodb-community-server:latest -c 'rm -rf /work/data'
+```
+
+mongot writes root-owned files under `data/mongot`, so a plain `rm -rf data` fails
+with `Permission denied` as your own user. The mongod image runs as a non-root user,
+so `--user 0:0` is needed for the cleanup container to remove them.
+
+# Notes
+
+`secrets/mongot/mongot-password.txt` is committed to this repo. It is a throwaway
+password for a local-only stack, but the quickstart creates the file anyway, so it
+would be better left untracked.
