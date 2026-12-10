@@ -25,8 +25,12 @@ services:
       - search-community
     volumes:
       - ./data/mongot:/data/mongot
-      - ./mongot.conf:/mongot-community/config.default.yml
-      - ./secrets/mongot/mongot-password.txt:/mongot-community/pwfile:ro
+      # The image entrypoint is hardcoded to
+      #   /mongot-on-prem/mongot --config /mongot-on-prem/config.default.yml
+      # The legacy /mongot-community dir still exists in the image, so mounting
+      # there fails silently and mongot parses its own credential-less default.
+      - ./mongot.conf:/mongot-on-prem/config.default.yml
+      - ./secrets/mongot/mongot-password.txt:/mongot-on-prem/pwfile:ro
     depends_on:
       - mongod
     ports:
@@ -35,6 +39,8 @@ services:
     restart: "unless-stopped"
 
 networks:
+  # Compose-managed, but with an explicit name: mongod.conf and mongot.conf
+  # address each other as mongod.search-community / mongot.search-community,
+  # which only resolves while the network is named exactly "search-community".
   search-community:
     name: search-community
-    external: true

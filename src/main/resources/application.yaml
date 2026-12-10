@@ -1,10 +1,12 @@
 spring:
   application:
     name: springai-mongodb
-  data:
-    mongodb:
-      uri: mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000
-      database: livros
+  # Boot 4 renamed this prefix from spring.data.mongodb.* to spring.mongodb.*.
+  # The old keys are deprecated at "error" level, i.e. no longer bound at all,
+  # so leaving them in place silently connects to the default localhost/test.
+  mongodb:
+    uri: mongodb://127.0.0.1:27017/?directConnection=true&serverSelectionTimeoutMS=2000
+    database: livros
 
   ai:
     ollama:

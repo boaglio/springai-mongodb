@@ -6,7 +6,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 @SpringBootApplication
 public class SpringAIMongoDbApplication {
 
-	void main(String[] args) {
+	public static void main(String[] args) {
 		SpringApplication.run(SpringAIMongoDbApplication.class, args);
 	}
 
