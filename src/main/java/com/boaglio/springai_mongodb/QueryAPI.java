@@ -20,19 +20,21 @@ public class QueryAPI {
 
     @GetMapping("/api/ollama-responde")
     public String ollama(
-            @Schema(example = "olhos de ressaca") @RequestParam String pergunta
+            @Schema(example = "olhos de ressaca") @RequestParam String pergunta,
+            @Schema(description = "Idioma da resposta") @RequestParam(defaultValue = "PT") Idioma idioma
     ) {
 
-        return ragService.askSemQuery(pergunta);
+        return ragService.askSemQuery(pergunta, idioma);
 
     }
 
     @GetMapping("/api/machado-de-assis-responde")
     public String machadoDeAssis(
-            @Schema(example = "olhos de ressaca") @RequestParam String pergunta
+            @Schema(example = "olhos de ressaca") @RequestParam String pergunta,
+            @Schema(description = "Idioma da resposta") @RequestParam(defaultValue = "PT") Idioma idioma
     ) {
 
-        return ragService.ask(pergunta);
+        return ragService.ask(pergunta, idioma);
 
     }
 
