@@ -66,6 +66,19 @@ mongot writes root-owned files under `data/mongot`, so a plain `rm -rf data` fai
 with `Permission denied` as your own user. The mongod image runs as a non-root user,
 so `--user 0:0` is needed for the cleanup container to remove them.
 
+**After a teardown, re-run the quickstart before `docker compose up` again.** With
+`data/` missing, Compose recreates those bind mounts as `root:root`, and mongod runs
+as a non-root user, so it dies on startup with:
+
+```
+Error creating journal directory ... /data/db/journal: Permission denied
+```
+
+mongod then exits (it has no restart policy) while mongot keeps retrying and floods
+the log with `Topology cache is unavailable` — which looks like a mongot problem but
+is really mongod being dead. The `mkdir -p data/...` + `chmod 777` steps exist to
+create those directories as your own user, so they must run before every fresh start.
+
 # Notes
 
 `secrets/mongot/mongot-password.txt` is gitignored, so a fresh clone does not have
